@@ -1,0 +1,8 @@
+/freebuff-sites-build/
+/.cloud-attachments/
+/.freebuff/
+/dist/
+/sites-deploy.json
+/sites-worker.js
+/sites-info.json
+/make-icons.py
