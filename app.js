@@ -5,6 +5,7 @@
   const BACKUP_STORE = "scheddy.backup.v1";
   const THEME_STORE = "scheddy.theme.v1";
   const DONE_STORE = "scheddy.done.v1";
+  const LINK_MARK = "#d=";
 
   // Colore principale dell'app. L'indice scelto resta in localStorage.
   const THEMES = [
@@ -64,6 +65,7 @@
     play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>`,
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
     refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.7-6.4"/><path d="M21 4.5V10h-5.5"/></svg>`,
+    share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`,
   };
 
   let cards = [];
@@ -130,6 +132,11 @@
 
   function route() {
     if (sheet.open) sheet.close();
+
+    if (location.hash.startsWith(LINK_MARK)) {
+      importFromLink(location.hash.slice(LINK_MARK.length));
+      return;
+    }
 
     const match = location.hash.match(/^#\/scheda\/(.+)$/);
     if (!match) {
@@ -224,8 +231,12 @@
         <p class="backup-title">Salvataggio automatico</p>
         <p class="backup-when">Ultimo: ${escapeHtml(when)}</p>
       </div>
-      <button type="button" class="backup-refresh" data-action="restore"
-        aria-label="Ricarica le schede dal salvataggio automatico">${icons.refresh}</button>
+      <div class="backup-tools">
+        <button type="button" class="backup-refresh" data-action="share"
+          aria-label="Condividi le schede con un link" ${cards.length ? "" : "disabled"}>${icons.share}</button>
+        <button type="button" class="backup-refresh" data-action="restore"
+          aria-label="Ricarica le schede dal salvataggio automatico">${icons.refresh}</button>
+      </div>
     </footer>`;
   }
 
@@ -422,6 +433,14 @@
       case "restore":
         restoreBackup(target);
         break;
+      case "share":
+        shareCards();
+        break;
+      case "copy-link": {
+        const field = sheet.querySelector("[data-link-text]");
+        if (field) copyLink(field);
+        break;
+      }
     }
   }
 
@@ -899,6 +918,202 @@
     }
 
     history.replaceState(null, "", "#/");
+    renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Link con le schede ---------- */
+
+  function compactCard(card) {
+    return [
+      card.name,
+      card.lastOpenedAt || 0,
+      card.exercises.map((exercise) =>
+        exercise.type === "run"
+          ? [1, exercise.name, exercise.distance, exercise.maxTime || 0]
+          : [0, exercise.name, exercise.sets, exercise.reps, exercise.rest]
+      ),
+    ];
+  }
+
+  function expandCard(raw) {
+    const list = Array.isArray(raw) ? raw : [];
+    const exercises = Array.isArray(list[2]) ? list[2] : [];
+
+    return {
+      id: uid(),
+      name: String(list[0] || "Scheda").slice(0, 60),
+      createdAt: Date.now(),
+      lastOpenedAt: Number(list[1]) || null,
+      exercises: exercises.map((item) => {
+        const row = Array.isArray(item) ? item : [];
+        const name = String(row[1] || "Esercizio").slice(0, 80);
+
+        if (Number(row[0]) === 1) {
+          return {
+            id: uid(),
+            type: "run",
+            name,
+            sets: 1,
+            reps: "",
+            rest: 0,
+            distance: clampFloat(row[2], 0.1, 200, 5),
+            maxTime: clampInt(row[3], 1, 600, 0) || 0,
+          };
+        }
+
+        return {
+          id: uid(),
+          type: "strength",
+          name,
+          sets: clampInt(row[2], 1, 30, 3),
+          reps: String(row[3] || "8").slice(0, 12),
+          rest: clampInt(row[4], 0, 900, 90),
+        };
+      }),
+    };
+  }
+
+  async function encodeCards(list) {
+    const raw = new TextEncoder().encode(JSON.stringify(list.map(compactCard)));
+
+    if (typeof CompressionStream === "function") {
+      try {
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+        return `z${toBase64Url(packed)}`;
+      } catch {
+        /* senza compressione il link funziona lo stesso */
+      }
+    }
+
+    return `p${toBase64Url(raw)}`;
+  }
+
+  async function decodeCards(text) {
+    const mode = text.slice(0, 1);
+    const body = text.slice(1);
+    if (mode !== "z" && mode !== "p") throw new Error("formato");
+
+    let bytes = fromBase64Url(body);
+    if (mode === "z") {
+      if (typeof DecompressionStream !== "function") throw new Error("formato");
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    const list = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(list) || !list.length) throw new Error("vuoto");
+    return list.map(expandCard);
+  }
+
+  function toBase64Url(bytes) {
+    let binary = "";
+    const chunk = 0x8000;
+    for (let index = 0; index < bytes.length; index += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromBase64Url(text) {
+    const base64 = text.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  }
+
+  async function shareCards() {
+    if (!cards.length) {
+      window.alert("Non ci sono schede da condividere.");
+      return;
+    }
+
+    const url = `${location.origin}${location.pathname}${LINK_MARK}${await encodeCards(cards)}`;
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Scheddy — le mie schede", url });
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+      }
+    }
+
+    openLinkSheet(url);
+  }
+
+  function openLinkSheet(url) {
+    sheetState = { mode: "link" };
+
+    sheet.innerHTML = `<div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-heading">
+          <h2 id="sheet-title">Link delle schede</h2>
+          <p class="sheet-context">Aprilo sull'altro telefono per avere le schede.</p>
+        </div>
+        <button type="button" class="sheet-close" data-close aria-label="Chiudi">${icons.close}</button>
+      </div>
+      <div class="sheet-form">
+        <label class="field">
+          <span class="field-label">Copia e incolla dove vuoi</span>
+          <textarea class="link-field" data-link-text readonly rows="4">${escapeHtml(url)}</textarea>
+        </label>
+        <div class="sheet-actions">
+          <button type="button" class="btn-primary" data-action="copy-link">Copia link</button>
+        </div>
+      </div>
+    </div>`;
+
+    openSheet();
+  }
+
+  async function copyLink(field) {
+    field.focus();
+    field.select();
+
+    try {
+      await navigator.clipboard.writeText(field.value);
+    } catch {
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* resta il testo selezionato da copiare a mano */
+      }
+    }
+
+    const button = field.closest(".sheet-panel").querySelector("[data-action='copy-link']");
+    if (button) {
+      button.textContent = "Copiato";
+      setTimeout(() => {
+        button.textContent = "Copia link";
+      }, 1600);
+    }
+  }
+
+  async function importFromLink(raw) {
+    let incoming;
+    try {
+      incoming = await decodeCards(raw);
+    } catch {
+      history.replaceState(null, "", "#/");
+      renderHome();
+      window.alert("Questo link è rovinato o troppo lungo. Chiedi di rimandarlo.");
+      return;
+    }
+
+    history.replaceState(null, "", "#/");
+    const count = incoming.length === 1 ? "1 scheda" : `${incoming.length} schede`;
+    if (!window.confirm(`Aggiungere ${count} alle tue?`)) {
+      renderHome();
+      return;
+    }
+
+    cards = [...incoming, ...cards];
+    saveCards();
     renderHome();
     window.scrollTo(0, 0);
   }

@@ -22,7 +22,7 @@ Scheddy è una PWA leggera per consultare le schede della palestra. Non ha accou
 - Tocca il peso in alto nella home per cambiare il colore principale dell'app.
 - Installabile su iPhone e Android; funziona offline dopo il primo caricamento.
 - Dati salvati in `localStorage`; ogni modifica lascia una copia automatica in una parte dedicata dello storage.
-- Tasto di ricarica in fondo alla home: rimette le schede dall'ultima copia automatica.
+- Tasto di condivisione in fondo alla home: crea un link con dentro le schede, senza server.
 
 ## Installazione
 
@@ -48,6 +48,14 @@ L'icona sulla schermata Home è uno scatto fatto al momento dell'installazione e
 ## Dati e privacy
 
 Le schede sono salvate solo nel browser e sul dispositivo. Non vengono inviate a un server. Ogni modifica aggiorna una copia automatica nella stessa memoria del telefono. Se cancelli i dati del sito o l'app, i dati si perdono comunque: in quel caso non c'è più nulla da recuperare.
+
+## Portare le schede su un altro telefono
+
+1. Nella home tocca il tasto di condivisione (accanto a quello di ricarica).
+2. Scegli dove mandare il link (messaggi, note, email). Se l'app non può condividerlo, compare il link da copiare.
+3. Apri il link sull'altro telefono. Scheddy chiede se aggiungere le schede: rispondi di sì.
+
+Il link contiene le schede compresse e non ha bisogno di nessun server. Resta corto per poche schede: con 3 schede da 5 esercizi sono circa 240 caratteri.
 
 ## Avvio locale
 
