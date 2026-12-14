@@ -1,4 +1,4 @@
-const CACHE = "scheddy-v8";
+const CACHE = "scheddy-v9";
 const SHELL = [
   "./",
   "./styles.css",

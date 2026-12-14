@@ -2,6 +2,7 @@
   "use strict";
 
   const CARD_STORE = "scheddy.cards.v1";
+  const BACKUP_STORE = "scheddy.backup.v1";
   const THEME_STORE = "scheddy.theme.v1";
   const DONE_STORE = "scheddy.done.v1";
 
@@ -62,6 +63,7 @@
     pencil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
     play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>`,
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+    refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.7-6.4"/><path d="M21 4.5V10h-5.5"/></svg>`,
   };
 
   let cards = [];
@@ -81,7 +83,6 @@
     applyTheme();
 
     view.addEventListener("click", handleViewClick);
-    view.addEventListener("change", handleViewChange);
     sheet.addEventListener("click", handleSheetClick);
     sheet.addEventListener("submit", handleSheetSubmit);
     sheet.addEventListener("close", () => {
@@ -215,13 +216,16 @@
   }
 
   function backupMarkup() {
+    const saved = loadBackup();
+    const when = saved ? formatMoment(saved.savedAt) : "ancora nessuno";
+
     return `<footer class="backup">
-      <p class="backup-title">Backup delle schede</p>
-      <div class="backup-actions">
-        <button type="button" class="backup-btn" data-action="export">Esporta file</button>
-        <button type="button" class="backup-btn" data-action="import">Importa file</button>
+      <div class="backup-copy">
+        <p class="backup-title">Salvataggio automatico</p>
+        <p class="backup-when">Ultimo: ${escapeHtml(when)}</p>
       </div>
-      <input type="file" accept="application/json,.json" data-import hidden>
+      <button type="button" class="backup-refresh" data-action="restore"
+        aria-label="Ricarica le schede dal salvataggio automatico">${icons.refresh}</button>
     </footer>`;
   }
 
@@ -415,21 +419,10 @@
         if (exercise) openExerciseSheet(card, exercise);
         break;
       }
-      case "export":
-        exportCards();
-        break;
-      case "import":
-        view.querySelector("[data-import]").click();
+      case "restore":
+        restoreBackup(target);
         break;
     }
-  }
-
-  function handleViewChange(event) {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement) || !input.matches("[data-import]")) return;
-    const file = input.files && input.files[0];
-    input.value = "";
-    if (file) importCards(file);
   }
 
   /* ---------- Timer ---------- */
@@ -859,64 +852,53 @@
     renderDetail(card, false);
   }
 
-  /* ---------- Backup ---------- */
+  /* ---------- Salvataggio automatico ---------- */
 
-  function exportCards() {
-    const payload = {
-      app: "scheddy",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      cards,
-    };
-
+  // Ogni modifica lascia una copia delle schede nella sua parte di storage.
+  function saveBackup() {
     try {
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-        now.getDate()
-      ).padStart(2, "0")}`;
-      link.href = url;
-      link.download = `scheddy-${stamp}.json`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      localStorage.setItem(BACKUP_STORE, JSON.stringify({ savedAt: Date.now(), cards }));
     } catch (error) {
-      console.error("Esportazione non riuscita", error);
-      window.alert("Non riesco a esportare le schede su questo dispositivo.");
+      console.warn("Copia automatica non salvata", error);
     }
   }
 
-  async function importCards(file) {
-    let list;
+  function loadBackup() {
     try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      list = Array.isArray(data) ? data : data && data.cards;
+      const raw = JSON.parse(localStorage.getItem(BACKUP_STORE) || "null");
+      if (!raw || !Array.isArray(raw.cards)) return null;
+      const list = normalizeCards(raw.cards);
+      if (!list.length) return null;
+      return { savedAt: Number(raw.savedAt) || null, cards: list };
     } catch {
-      window.alert("Questo file non è un backup di Scheddy.");
+      return null;
+    }
+  }
+
+  function restoreBackup(button) {
+    const saved = loadBackup();
+    if (!saved) {
+      window.alert("Nessuna copia salvata su questo telefono.");
       return;
     }
 
-    if (!Array.isArray(list)) {
-      window.alert("Questo file non è un backup di Scheddy.");
+    const count = saved.cards.length === 1 ? "1 scheda" : `${saved.cards.length} schede`;
+    const when = formatMoment(saved.savedAt);
+
+    if (cards.length && !window.confirm(`Rimetto ${count} salvate ${when}. Le schede attuali vengono sostituite.`)) {
       return;
     }
 
-    const incoming = normalizeCards(list);
-    if (!incoming.length) {
-      window.alert("Il file non contiene schede.");
-      return;
-    }
-
-    const count = incoming.length === 1 ? "1 scheda" : `${incoming.length} schede`;
-    if (!window.confirm(`Aggiungere ${count}? Le schede con lo stesso nome restano doppie.`)) return;
-
-    const incomingIds = new Set(incoming.map((card) => card.id));
-    cards = [...incoming, ...cards.filter((card) => !incomingIds.has(card.id))];
+    cards = saved.cards;
     saveCards();
+
+    if (button) {
+      button.classList.remove("is-spinning");
+      void button.offsetWidth;
+      button.classList.add("is-spinning");
+    }
+
+    history.replaceState(null, "", "#/");
     renderHome();
     window.scrollTo(0, 0);
   }
@@ -979,6 +961,7 @@
   function saveCards() {
     try {
       localStorage.setItem(CARD_STORE, JSON.stringify(cards));
+      saveBackup();
     } catch (error) {
       console.error("Salvataggio non riuscito", error);
       if (!storageWarned) {
@@ -1029,6 +1012,25 @@
     if (diff === 1) return "ieri";
     if (diff < 7) return `${diff} giorni fa`;
     return date.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  }
+
+  function formatMoment(timestamp) {
+    if (!timestamp) return "oggi";
+
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return "oggi";
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = new Date(timestamp);
+    day.setHours(0, 0, 0, 0);
+    const diff = Math.round((today - day) / 86400000);
+    const time = date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+
+    if (diff <= 0) return `oggi alle ${time}`;
+    if (diff === 1) return `ieri alle ${time}`;
+    if (diff < 7) return `${diff} giorni fa`;
+    return `${date.toLocaleDateString("it-IT", { day: "numeric", month: "short" })} alle ${time}`;
   }
 
   function formatDistance(value) {

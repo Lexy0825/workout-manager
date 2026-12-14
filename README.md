@@ -21,7 +21,8 @@ Scheddy è una PWA leggera per consultare le schede della palestra. Non ha accou
 - Timer di recupero con anello di avanzamento; per la corsa conta il tempo massimo.
 - Tocca il peso in alto nella home per cambiare il colore principale dell'app.
 - Installabile su iPhone e Android; funziona offline dopo il primo caricamento.
-- Dati salvati in `localStorage`, con esportazione e importazione da file JSON.
+- Dati salvati in `localStorage`; ogni modifica lascia una copia automatica in una parte dedicata dello storage.
+- Tasto di ricarica in fondo alla home: rimette le schede dall'ultima copia automatica.
 
 ## Installazione
 
@@ -40,11 +41,13 @@ Apri in Chrome, tocca il menu ⋮ e scegli **Installa app**.
 
 L'app prende sempre la versione più recente quando è online: il service worker usa prima la rete e tiene la copia in cache solo per l'uso offline. Le schede restano salvate nel browser e non si perdono con un aggiornamento.
 
-L'icona sulla schermata Home è uno scatto fatto al momento dell'installazione. Per cambiarla, togli l'icona e aggiungila di nuovo. L'icona e i dati sono legati all'indirizzo del sito: se l'indirizzo cambia, esporta prima un backup e importalo dopo.
+Non devi reinstallare nulla: chiudi e riapri l'app per avere le modifiche. Se l'app era già aperta, si ricarica da sola quando trova la versione nuova.
+
+L'icona sulla schermata Home è uno scatto fatto al momento dell'installazione e non si aggiorna da sola. Per cambiarla, togli l'icona e aggiungila di nuovo.
 
 ## Dati e privacy
 
-Le schede sono salvate solo nel browser e sul dispositivo. Non vengono inviate a un server. Cancellando i dati del sito o l'app, i dati si perdono: usa **Esporta file** nella home per un backup.
+Le schede sono salvate solo nel browser e sul dispositivo. Non vengono inviate a un server. Ogni modifica aggiorna una copia automatica nella stessa memoria del telefono. Se cancelli i dati del sito o l'app, i dati si perdono comunque: in quel caso non c'è più nulla da recuperare.
 
 ## Avvio locale
 
