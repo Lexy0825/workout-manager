@@ -1,4 +1,4 @@
-const CACHE = "scheddy-v7";
+const CACHE = "scheddy-v8";
 const SHELL = [
   "./",
   "./styles.css",
@@ -7,11 +7,11 @@ const SHELL = [
   "./fonts/saira-var.woff2",
   "./fonts/saira-condensed-600.woff2",
   "./fonts/saira-condensed-700.woff2",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png",
+  "./icons/icon-192.png?v=2",
+  "./icons/icon-512.png?v=2",
+  "./icons/icon-maskable-512.png?v=2",
+  "./icons/apple-touch-icon.png?v=2",
+  "./icons/favicon-32.png?v=2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,6 +31,8 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Rete prima, copia in cache, cache solo quando la rete non risponde.
+// Così ogni apertura prende la versione più recente e l'app resta offline.
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -38,31 +40,26 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("./", copy));
-          return response;
-        })
-        .catch(() => caches.match("./"))
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(request, { cache: "no-store" })
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches
+            .open(CACHE)
+            .then((cache) => cache.put(request, copy))
+            .catch(() => {});
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          const shell = await caches.match("./");
+          if (shell) return shell;
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      })
   );
 });

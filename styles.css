@@ -149,11 +149,22 @@ a {
   width: 40px;
   height: 40px;
   flex: 0 0 auto;
+  padding: 0;
   place-items: center;
   color: var(--primary);
+  cursor: pointer;
   border: 1px solid var(--primary);
   border-radius: 12px;
   background: var(--primary-tint);
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 120ms var(--ease);
+}
+
+.brand-mark:active {
+  transform: scale(0.93);
 }
 
 .brand-mark svg {
@@ -612,6 +623,81 @@ a {
   height: 15px;
 }
 
+.ex-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ex-done {
+  display: flex;
+  width: 100%;
+  min-width: 64px;
+  min-height: 28px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 3px 5px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  transition:
+    color 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.ex-done[data-state="partial"] {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.ex-done[data-state="full"] {
+  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.ex-done-bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.ex-done-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.6;
+  transition: width 180ms var(--ease);
+}
+
+.ex-done[data-state="partial"] .ex-done-bar,
+.ex-done[data-state="full"] .ex-done-bar {
+  background: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.ex-done[data-state="partial"] .ex-done-bar i,
+.ex-done[data-state="full"] .ex-done-bar i {
+  opacity: 1;
+}
+
 .timer {
   position: relative;
   display: grid;
@@ -936,6 +1022,86 @@ input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
 }
 
+.type-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.type-opt {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-lowest);
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.type-opt > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.type-opt.is-on {
+  color: var(--text);
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.type-opt.is-on > svg {
+  color: var(--primary);
+}
+
+.type-check {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  place-items: center;
+  color: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.type-check svg {
+  width: 11px;
+  height: 11px;
+}
+
+.type-opt.is-on .type-check {
+  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.field-optional {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 .sheet-actions {
   display: flex;
   align-items: center;
@@ -980,6 +1146,47 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-danger:hover {
   color: #fecaca;
+}
+
+.backup {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.backup-title {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.backup-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.backup-btn:hover {
+  color: var(--text);
+  border-color: var(--primary);
+  background: var(--primary-tint);
 }
 
 .noscript {

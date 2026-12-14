@@ -4,16 +4,24 @@
 <h1 align="center">
   <img src="./assets/readme-title.svg" height="56" alt="Scheddy">
 </h1>
+
+<p align="center">
+  <a href="https://lexy0825.github.io/workout-manager/"><strong>Apri Scheddy →</strong></a><br>
+  <a href="https://lexy0825.github.io/workout-manager/">https://lexy0825.github.io/workout-manager/</a>
+</p>
+
 <p align="center"><em>Le tue schede palestra, sempre con te.</em></p>
 
 Scheddy è una PWA leggera per consultare le schede della palestra. Non ha account, database o sincronizzazione: i dati restano sul dispositivo.
 
 ## Funzioni
 
-- Schede colorate ed esercizi con serie, ripetizioni e recupero.
-- Timer di recupero con anello di avanzamento.
+- Schede con esercizi di pesi (serie, ripetizioni, recupero) e di corsa (distanza, tempo massimo facoltativo).
+- Tasto **Fatto n/N** sotto ogni esercizio per segnare le serie fatte.
+- Timer di recupero con anello di avanzamento; per la corsa conta il tempo massimo.
+- Tocca il peso in alto nella home per cambiare il colore principale dell'app.
 - Installabile su iPhone e Android; funziona offline dopo il primo caricamento.
-- Dati salvati in `localStorage`.
+- Dati salvati in `localStorage`, con esportazione e importazione da file JSON.
 
 ## Installazione
 
@@ -28,9 +36,15 @@ Scheddy è una PWA leggera per consultare le schede della palestra. Non ha accou
 
 Apri in Chrome, tocca il menu ⋮ e scegli **Installa app**.
 
+## Aggiornamenti
+
+L'app prende sempre la versione più recente quando è online: il service worker usa prima la rete e tiene la copia in cache solo per l'uso offline. Le schede restano salvate nel browser e non si perdono con un aggiornamento.
+
+L'icona sulla schermata Home è uno scatto fatto al momento dell'installazione. Per cambiarla, togli l'icona e aggiungila di nuovo. L'icona e i dati sono legati all'indirizzo del sito: se l'indirizzo cambia, esporta prima un backup e importalo dopo.
+
 ## Dati e privacy
 
-Le schede sono salvate solo nel browser e sul dispositivo. Non vengono inviate a un server. Cancellando i dati del sito o l'app, i dati si perdono. La prima apertura richiede una connessione; dopo, l'app funziona offline.
+Le schede sono salvate solo nel browser e sul dispositivo. Non vengono inviate a un server. Cancellando i dati del sito o l'app, i dati si perdono: usa **Esporta file** nella home per un backup.
 
 ## Avvio locale
 
@@ -41,3 +55,7 @@ python -m http.server 5173 --bind 127.0.0.1
 ```
 
 Apri `http://127.0.0.1:5173`.
+
+## Pubblicazione
+
+Il sito è pubblicato con GitHub Pages dal branch `main`, cartella principale. Ogni push su `main` aggiorna il sito.

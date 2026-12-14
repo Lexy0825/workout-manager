@@ -1,101 +1,53 @@
 (() => {
   "use strict";
 
-  const STORE = "scheddy.cards.v1";
+  const CARD_STORE = "scheddy.cards.v1";
+  const THEME_STORE = "scheddy.theme.v1";
+  const DONE_STORE = "scheddy.done.v1";
 
-  // Varianti tonali neutre: l'accento atletico resta sempre giallo.
-  const PALETTES = [
+  // Colore principale dell'app. L'indice scelto resta in localStorage.
+  const THEMES = [
     {
-      id: "cremisi",
-      tone: "dark",
-      c1: "#1F2022",
-      c2: "#121315",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.24)",
-      washHover: "rgba(0, 0, 0, 0.34)",
+      id: "giallo",
+      name: "Giallo",
+      primary: "#E5A910",
+      strong: "#C98F06",
+      tint: "#251E0B",
+      on: "#121315",
     },
     {
       id: "corallo",
-      tone: "dark",
-      c1: "#292A2C",
-      c2: "#1B1C1E",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.18)",
-      washHover: "rgba(0, 0, 0, 0.28)",
+      name: "Corallo",
+      primary: "#FF6B4A",
+      strong: "#E2542F",
+      tint: "#2A1815",
+      on: "#121315",
     },
     {
-      id: "rubino",
-      tone: "dark",
-      c1: "#1B1C1E",
-      c2: "#0D0E10",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.24)",
-      washHover: "rgba(0, 0, 0, 0.34)",
+      id: "verde",
+      name: "Verde",
+      primary: "#4ADE80",
+      strong: "#22C55E",
+      tint: "#10241A",
+      on: "#0B1A10",
     },
     {
-      id: "rosa",
-      tone: "dark",
-      c1: "#292A2C",
-      c2: "#1F2022",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.18)",
-      washHover: "rgba(0, 0, 0, 0.28)",
+      id: "azzurro",
+      name: "Azzurro",
+      primary: "#4CC2FF",
+      strong: "#1F9FE0",
+      tint: "#0F2230",
+      on: "#0A1620",
     },
     {
-      id: "vino",
-      tone: "dark",
-      c1: "#1F2022",
-      c2: "#0D0E10",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.24)",
-      washHover: "rgba(0, 0, 0, 0.34)",
-    },
-    {
-      id: "pesca",
-      tone: "dark",
-      c1: "#292A2C",
-      c2: "#1B1C1E",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.18)",
-      washHover: "rgba(0, 0, 0, 0.28)",
-    },
-    {
-      id: "scarlatto",
-      tone: "dark",
-      c1: "#1B1C1E",
-      c2: "#121315",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.24)",
-      washHover: "rgba(0, 0, 0, 0.34)",
-    },
-    {
-      id: "blush",
-      tone: "dark",
-      c1: "#292A2C",
-      c2: "#1F2022",
-      fg: "#E3E2E4",
-      soft: "#A1A1AA",
-      accent: "#E5A910",
-      wash: "rgba(0, 0, 0, 0.18)",
-      washHover: "rgba(0, 0, 0, 0.28)",
+      id: "viola",
+      name: "Viola",
+      primary: "#A78BFA",
+      strong: "#8B5CF6",
+      tint: "#1D1A2E",
+      on: "#12111A",
     },
   ];
-
-  const DEFAULT_PALETTE = PALETTES[0];
 
   const view = document.getElementById("view");
   const sheet = document.getElementById("sheet");
@@ -103,6 +55,8 @@
 
   const icons = {
     dumbbell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5v5M7.5 7.5v9M16.5 7.5v9M20 9.5v5M7.5 12h9"/></svg>`,
+    run: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5 6 14h5l-1 6.5L18 10h-5l1-6.5Z"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5 9.5 17 4 11.5"/></svg>`,
     plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
     arrowLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>`,
     pencil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
@@ -110,7 +64,9 @@
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
   };
 
-  let cards = loadCards();
+  let cards = [];
+  let themeIndex = 0;
+  let doneCounts = {};
   let currentView = { type: "home" };
   let sheetState = null;
   let storageWarned = false;
@@ -119,7 +75,13 @@
   init();
 
   function init() {
+    cards = loadCards();
+    themeIndex = loadTheme();
+    doneCounts = loadDone();
+    applyTheme();
+
     view.addEventListener("click", handleViewClick);
+    view.addEventListener("change", handleViewChange);
     sheet.addEventListener("click", handleSheetClick);
     sheet.addEventListener("submit", handleSheetSubmit);
     sheet.addEventListener("close", () => {
@@ -132,6 +94,38 @@
     route();
     registerServiceWorker();
   }
+
+  /* ---------- Tema ---------- */
+
+  function loadTheme() {
+    const raw = Number.parseInt(localStorage.getItem(THEME_STORE) || "0", 10);
+    if (!Number.isFinite(raw) || raw < 0) return 0;
+    return raw % THEMES.length;
+  }
+
+  function applyTheme() {
+    const theme = THEMES[themeIndex];
+    const root = document.documentElement.style;
+    root.setProperty("--primary", theme.primary);
+    root.setProperty("--primary-strong", theme.strong);
+    root.setProperty("--primary-tint", theme.tint);
+    root.setProperty("--on-primary", theme.on);
+
+    const button = view.querySelector(".brand-mark");
+    if (button) button.setAttribute("aria-label", `Colore ${theme.name}. Tocca per cambiarlo`);
+  }
+
+  function cycleTheme() {
+    themeIndex = (themeIndex + 1) % THEMES.length;
+    try {
+      localStorage.setItem(THEME_STORE, String(themeIndex));
+    } catch (error) {
+      console.warn("Colore non salvato", error);
+    }
+    applyTheme();
+  }
+
+  /* ---------- Rotte ---------- */
 
   function route() {
     if (sheet.open) sheet.close();
@@ -162,6 +156,8 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Home ---------- */
+
   function renderHome() {
     stopTimer();
     currentView = { type: "home" };
@@ -178,7 +174,7 @@
 
     view.innerHTML = `<div class="shell">
       <header class="brand">
-        <div class="brand-mark">${icons.dumbbell}</div>
+        <button type="button" class="brand-mark" data-action="theme">${icons.dumbbell}</button>
         <div class="brand-copy">
           <h1>Schede palestra</h1>
           <p>Allenati con criterio</p>
@@ -186,8 +182,10 @@
         ${addButton("Nuova")}
       </header>
       ${list}
+      ${backupMarkup()}
     </div>`;
 
+    applyTheme();
     document.title = "Scheddy — Schede palestra";
   }
 
@@ -196,9 +194,8 @@
     const count =
       total === 0 ? "Nessun esercizio" : total === 1 ? "1 esercizio" : `${total} esercizi`;
     const id = escapeHtml(encodeURIComponent(card.id));
-    const palette = paletteFor(card.color);
 
-    return `<a class="card" href="#/scheda/${id}" style="${paletteStyle(palette)}">
+    return `<a class="card" href="#/scheda/${id}">
       <div class="card-main">
         <h2>${escapeHtml(card.name)}</h2>
         <p>${count}</p>
@@ -217,9 +214,21 @@
     </button>`;
   }
 
+  function backupMarkup() {
+    return `<footer class="backup">
+      <p class="backup-title">Backup delle schede</p>
+      <div class="backup-actions">
+        <button type="button" class="backup-btn" data-action="export">Esporta file</button>
+        <button type="button" class="backup-btn" data-action="import">Importa file</button>
+      </div>
+      <input type="file" accept="application/json,.json" data-import hidden>
+    </footer>`;
+  }
+
+  /* ---------- Dettaglio ---------- */
+
   function renderDetail(card, markOpened) {
     currentView = { type: "detail", id: card.id };
-    const palette = paletteFor(card.color);
 
     if (
       activeTimer &&
@@ -234,7 +243,7 @@
       saveCards();
     }
 
-    const totalSets = card.exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
+    const totalSets = card.exercises.reduce((sum, exercise) => sum + setsOf(exercise), 0);
     const summary = card.exercises.length
       ? `${card.exercises.length === 1 ? "1 esercizio" : `${card.exercises.length} esercizi`} · ${totalSets} serie`
       : "Scheda vuota";
@@ -245,7 +254,7 @@
           .join("")}</div>`
       : `<p class="empty-line">Ancora nessun esercizio.</p>`;
 
-    view.innerHTML = `<div class="shell detail" style="${paletteStyle(palette)}">
+    view.innerHTML = `<div class="shell detail">
       <a class="back" href="#/">${icons.arrowLeft}<span>Schede</span></a>
       <header class="card-head">
         <button type="button" class="head-edit" data-action="edit-card" data-card="${escapeHtml(
@@ -269,11 +278,10 @@
   }
 
   function exerciseMarkup(card, exercise) {
-    const reps = /^\d+(?:\s*[-–/]\s*\d+)?$/.test(exercise.reps)
-      ? `${exercise.reps} rip`
-      : exercise.reps;
-    const parts = [`${exercise.sets} serie`, reps];
-    if (exercise.rest) parts.push(`rec. ${formatRest(exercise.rest)}`);
+    const isRun = exercise.type === "run";
+    const total = setsOf(exercise);
+    const done = doneFor(exercise);
+    const parts = isRun ? runParts(exercise) : strengthParts(exercise);
 
     return `<div class="exercise">
       <button type="button" class="ex-open" data-action="edit-exercise"
@@ -285,13 +293,74 @@
         <span class="ex-pencil" aria-hidden="true">${icons.pencil}</span>
         <span class="sr-only">Modifica esercizio</span>
       </button>
-      ${timerMarkup(card, exercise)}
+      <span class="ex-side">
+        ${timerMarkup(card, exercise)}
+        <button type="button" class="ex-done" data-action="done"
+          data-card="${escapeHtml(card.id)}" data-exercise="${escapeHtml(exercise.id)}"
+          data-total="${total}" data-done="${done}"
+          data-state="${doneState(done, total)}">${doneMarkup(done, total)}</button>
+      </span>
     </div>`;
   }
 
+  function setsOf(exercise) {
+    return exercise.type === "run" ? 1 : exercise.sets;
+  }
+
+  function strengthParts(exercise) {
+    const reps = /^\d+(?:\s*[-–/]\s*\d+)?$/.test(exercise.reps)
+      ? `${exercise.reps} rip`
+      : exercise.reps;
+    const parts = [`${exercise.sets} serie`, reps];
+    if (exercise.rest) parts.push(`rec. ${formatRest(exercise.rest)}`);
+    return parts;
+  }
+
+  function runParts(exercise) {
+    const parts = [`${formatDistance(exercise.distance)} km`];
+    if (exercise.maxTime) parts.push(`max ${exercise.maxTime} min`);
+    return parts;
+  }
+
+  function doneFor(exercise) {
+    const total = setsOf(exercise);
+    const value = Number(doneCounts[exercise.id]) || 0;
+    return Math.min(Math.max(0, value), total);
+  }
+
+  function doneState(done, total) {
+    if (total <= 0 || done <= 0) return "empty";
+    return done >= total ? "full" : "partial";
+  }
+
+  function doneMarkup(done, total) {
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+    return `<span class="ex-done-text">Fatto ${done}/${total}</span>
+      <span class="ex-done-bar" aria-hidden="true"><i style="width:${percent}%"></i></span>`;
+  }
+
+  function bumpDone(button) {
+    const exerciseId = button.dataset.exercise;
+    const total = Number(button.dataset.total) || 1;
+    const current = Number(button.dataset.done) || 0;
+    const next = current >= total ? 0 : current + 1;
+
+    if (next > 0) doneCounts[exerciseId] = next;
+    else delete doneCounts[exerciseId];
+    saveDone();
+
+    button.dataset.done = String(next);
+    button.dataset.state = doneState(next, total);
+    button.innerHTML = doneMarkup(next, total);
+    button.setAttribute(
+      "aria-label",
+      `Serie fatte: ${next} di ${total}. Tocca per aggiornare`
+    );
+  }
+
   function timerMarkup(card, exercise) {
-    const seconds = Number(exercise.rest) || 0;
-    if (seconds <= 0) return "";
+    const seconds = exercise.type === "run" ? exercise.maxTime * 60 : Number(exercise.rest) || 0;
+    if (!seconds || seconds <= 0) return "";
 
     return `<button type="button" class="timer" data-action="timer"
       data-card="${escapeHtml(card.id)}" data-exercise="${escapeHtml(exercise.id)}"
@@ -308,6 +377,8 @@
     </button>`;
   }
 
+  /* ---------- Click ---------- */
+
   function handleViewClick(event) {
     const target = event.target.closest("[data-action]");
     if (!target) return;
@@ -317,6 +388,9 @@
       : null;
 
     switch (target.dataset.action) {
+      case "theme":
+        cycleTheme();
+        break;
       case "new-card":
         openCardSheet(null);
         break;
@@ -325,6 +399,9 @@
         break;
       case "new-exercise":
         if (card) openExerciseSheet(card, null);
+        break;
+      case "done":
+        bumpDone(target);
         break;
       case "timer": {
         if (!card) break;
@@ -338,8 +415,24 @@
         if (exercise) openExerciseSheet(card, exercise);
         break;
       }
+      case "export":
+        exportCards();
+        break;
+      case "import":
+        view.querySelector("[data-import]").click();
+        break;
     }
   }
+
+  function handleViewChange(event) {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches("[data-import]")) return;
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (file) importCards(file);
+  }
+
+  /* ---------- Timer ---------- */
 
   function handleTimerClick(card, exercise, button) {
     if (activeTimer && activeTimer.exerciseId === exercise.id && !activeTimer.done) {
@@ -353,7 +446,7 @@
   function startTimer(card, exercise, button) {
     stopTimer();
 
-    const seconds = clampInt(exercise.rest, 1, 900, 60);
+    const seconds = Number(button.dataset.seconds) || 60;
     activeTimer = {
       cardId: card.id,
       exerciseId: exercise.id,
@@ -462,9 +555,10 @@
     );
   }
 
+  /* ---------- Fogli ---------- */
+
   function openCardSheet(card) {
     sheetState = { mode: card ? "card-edit" : "card-new", cardId: card ? card.id : null };
-    sheet.style.setProperty("--c", card ? paletteFor(card.color).accent : DEFAULT_PALETTE.accent);
 
     sheet.innerHTML = `<div class="sheet-panel">
       <div class="sheet-handle"></div>
@@ -494,12 +588,17 @@
   }
 
   function openExerciseSheet(card, exercise) {
+    const kind = exercise && exercise.type === "run" ? "run" : "strength";
+
     sheetState = {
       mode: exercise ? "exercise-edit" : "exercise-new",
       cardId: card.id,
       exerciseId: exercise ? exercise.id : null,
+      kind,
     };
-    sheet.style.setProperty("--c", paletteFor(card.color).accent);
+
+    const distance = exercise && exercise.type === "run" ? String(exercise.distance) : "";
+    const maxTime = exercise && exercise.type === "run" && exercise.maxTime ? String(exercise.maxTime) : "";
 
     sheet.innerHTML = `<div class="sheet-panel">
       <div class="sheet-handle"></div>
@@ -511,32 +610,61 @@
         <button type="button" class="sheet-close" data-close aria-label="Chiudi">${icons.close}</button>
       </div>
       <form class="sheet-form">
+        <div class="type-switch" role="group" aria-label="Tipo di esercizio">
+          <button type="button" class="type-opt" data-kind="strength">
+            ${icons.dumbbell}<span>Pesi</span><span class="type-check">${icons.check}</span>
+          </button>
+          <button type="button" class="type-opt" data-kind="run">
+            ${icons.run}<span>Corsa</span><span class="type-check">${icons.check}</span>
+          </button>
+        </div>
         <label class="field">
-          <span class="field-label">Esercizio</span>
+          <span class="field-label">Nome</span>
           <input type="text" name="name" value="${exercise ? escapeHtml(exercise.name) : ""}"
             placeholder="Es. Panca piana" maxlength="60" required autocomplete="off"
             autocapitalize="sentences">
         </label>
-        <div class="field-row">
+        <div class="fields-strength" data-fields="strength">
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Serie</span>
+              <input type="number" name="sets" inputmode="numeric" min="1" max="30" step="1"
+                value="${exercise && kind === "strength" ? exercise.sets : 3}" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Ripetizioni</span>
+              <input type="text" name="reps" value="${
+                exercise && kind === "strength" ? escapeHtml(exercise.reps) : ""
+              }" placeholder="8 oppure ced." maxlength="12" autocomplete="off">
+            </label>
+          </div>
           <label class="field">
-            <span class="field-label">Serie</span>
-            <input type="number" name="sets" inputmode="numeric" min="1" max="30" step="1"
-              value="${exercise ? exercise.sets : 3}" required>
-          </label>
-          <label class="field">
-            <span class="field-label">Ripetizioni</span>
-            <input type="text" name="reps" value="${exercise ? escapeHtml(exercise.reps) : ""}"
-              placeholder="8 oppure ced." maxlength="12" required autocomplete="off">
+            <span class="field-label">Recupero</span>
+            <span class="unit-input">
+              <input type="number" name="rest" inputmode="numeric" min="0" max="900" step="5"
+                value="${exercise && kind === "strength" ? exercise.rest : 90}">
+              <span class="unit">sec</span>
+            </span>
           </label>
         </div>
-        <label class="field">
-          <span class="field-label">Recupero</span>
-          <span class="unit-input">
-            <input type="number" name="rest" inputmode="numeric" min="0" max="900" step="5"
-              value="${exercise ? exercise.rest : 90}">
-            <span class="unit">sec</span>
-          </span>
-        </label>
+        <div class="fields-run" data-fields="run">
+          <label class="field">
+            <span class="field-label">Distanza</span>
+            <span class="unit-input">
+              <input type="number" name="distance" inputmode="decimal" min="0.1" max="200" step="0.1"
+                value="${distance}" placeholder="5">
+              <span class="unit">km</span>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field-label">Tempo massimo <span class="field-optional">facoltativo</span></span>
+            <span class="unit-input">
+              <input type="number" name="maxTime" inputmode="numeric" min="1" max="600" step="1"
+                value="${maxTime}" placeholder="—">
+              <span class="unit">min</span>
+            </span>
+          </label>
+        </div>
         <div class="sheet-actions">
           ${
             exercise
@@ -548,7 +676,26 @@
       </form>
     </div>`;
 
+    syncKindFields(kind);
     openSheet();
+  }
+
+  function syncKindFields(kind) {
+    if (!sheetState) return;
+    sheetState.kind = kind;
+
+    sheet.querySelectorAll("[data-kind]").forEach((button) => {
+      const on = button.dataset.kind === kind;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+
+    sheet.querySelectorAll("[data-fields]").forEach((group) => {
+      group.hidden = group.dataset.fields !== kind;
+    });
+
+    const distance = sheet.querySelector('input[name="distance"]');
+    if (distance) distance.required = kind === "run";
   }
 
   function openSheet() {
@@ -572,6 +719,12 @@
 
     if (event.target.closest("[data-close]")) {
       sheet.close();
+      return;
+    }
+
+    const kindButton = event.target.closest("[data-kind]");
+    if (kindButton && sheetState) {
+      if (kindButton.dataset.kind !== sheetState.kind) syncKindFields(kindButton.dataset.kind);
       return;
     }
 
@@ -608,7 +761,6 @@
       cards.unshift({
         id: uid(),
         name,
-        color: pickPalette().id,
         createdAt: Date.now(),
         lastOpenedAt: null,
         exercises: [],
@@ -637,21 +789,35 @@
     const card = cards.find((item) => item.id === sheetState.cardId);
     if (!card) return;
 
-    const sets = clampInt(data.get("sets"), 1, 30, 3);
-    const restValue = String(data.get("rest") || "").trim();
-    const rest = restValue === "" ? 0 : clampInt(restValue, 0, 900, 90);
-    const reps = String(data.get("reps") || "").trim().slice(0, 12) || "8";
+    const draft = sheetState.kind === "run"
+      ? {
+          type: "run",
+          name,
+          sets: 1,
+          reps: "",
+          rest: 0,
+          distance: clampFloat(data.get("distance"), 0.1, 200, 5),
+          maxTime: clampInt(data.get("maxTime"), 1, 600, 0) || 0,
+        }
+      : {
+          type: "strength",
+          name,
+          sets: clampInt(data.get("sets"), 1, 30, 3),
+          reps: String(data.get("reps") || "").trim().slice(0, 12) || "8",
+          rest:
+            String(data.get("rest") || "").trim() === ""
+              ? 0
+              : clampInt(data.get("rest"), 0, 900, 90),
+        };
 
     if (sheetState.mode === "exercise-new") {
-      const exercise = { id: uid(), name, sets, reps, rest };
+      const exercise = { id: uid(), ...draft };
       card.exercises.push(exercise);
       saveCards();
       sheet.close();
       renderDetail(card, false);
       requestAnimationFrame(() => {
-        const node = [...view.querySelectorAll(".exercise")].find(
-          (item) => item.dataset.exercise === exercise.id
-        );
+        const node = [...view.querySelectorAll(".exercise")][card.exercises.length - 1];
         if (node) node.scrollIntoView({ block: "nearest" });
       });
       return;
@@ -660,10 +826,7 @@
     if (sheetState.mode === "exercise-edit") {
       const exercise = card.exercises.find((item) => item.id === sheetState.exerciseId);
       if (!exercise) return;
-      exercise.name = name;
-      exercise.sets = sets;
-      exercise.reps = reps;
-      exercise.rest = rest;
+      Object.assign(exercise, draft);
       saveCards();
       sheet.close();
       renderDetail(card, false);
@@ -696,34 +859,118 @@
     renderDetail(card, false);
   }
 
+  /* ---------- Backup ---------- */
+
+  function exportCards() {
+    const payload = {
+      app: "scheddy",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      cards,
+    };
+
+    try {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+        now.getDate()
+      ).padStart(2, "0")}`;
+      link.href = url;
+      link.download = `scheddy-${stamp}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (error) {
+      console.error("Esportazione non riuscita", error);
+      window.alert("Non riesco a esportare le schede su questo dispositivo.");
+    }
+  }
+
+  async function importCards(file) {
+    let list;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      list = Array.isArray(data) ? data : data && data.cards;
+    } catch {
+      window.alert("Questo file non è un backup di Scheddy.");
+      return;
+    }
+
+    if (!Array.isArray(list)) {
+      window.alert("Questo file non è un backup di Scheddy.");
+      return;
+    }
+
+    const incoming = normalizeCards(list);
+    if (!incoming.length) {
+      window.alert("Il file non contiene schede.");
+      return;
+    }
+
+    const count = incoming.length === 1 ? "1 scheda" : `${incoming.length} schede`;
+    if (!window.confirm(`Aggiungere ${count}? Le schede con lo stesso nome restano doppie.`)) return;
+
+    const incomingIds = new Set(incoming.map((card) => card.id));
+    cards = [...incoming, ...cards.filter((card) => !incomingIds.has(card.id))];
+    saveCards();
+    renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Dati ---------- */
+
+  function normalizeCards(raw) {
+    return raw
+      .filter((card) => card && typeof card.id === "string" && typeof card.name === "string")
+      .map((card) => ({
+        id: card.id,
+        name: String(card.name).slice(0, 60),
+        createdAt: Number(card.createdAt) || Date.now(),
+        lastOpenedAt: Number(card.lastOpenedAt) || null,
+        exercises: Array.isArray(card.exercises)
+          ? card.exercises
+              .filter((exercise) => exercise && typeof exercise.name === "string")
+              .map((exercise) => normalizeExercise(exercise))
+          : [],
+      }));
+  }
+
+  function normalizeExercise(exercise) {
+    const base = {
+      id: typeof exercise.id === "string" ? exercise.id : uid(),
+      name: String(exercise.name).slice(0, 80),
+    };
+
+    if (exercise.type === "run") {
+      return {
+        ...base,
+        type: "run",
+        sets: 1,
+        reps: "",
+        rest: 0,
+        distance: clampFloat(exercise.distance, 0.1, 200, 5),
+        maxTime: clampInt(exercise.maxTime, 1, 600, 0) || 0,
+      };
+    }
+
+    return {
+      ...base,
+      type: "strength",
+      sets: clampInt(exercise.sets, 1, 30, 3),
+      reps: String(exercise.reps || "8").slice(0, 16),
+      rest: clampInt(exercise.rest, 0, 900, 90),
+    };
+  }
+
   function loadCards() {
     try {
-      const stored = JSON.parse(localStorage.getItem(STORE) || "[]");
+      const stored = JSON.parse(localStorage.getItem(CARD_STORE) || "[]");
       if (!Array.isArray(stored)) return [];
-
-      return stored
-        .filter((card) => card && typeof card.id === "string" && typeof card.name === "string")
-        .map((card) => ({
-          id: card.id,
-          name: String(card.name).slice(0, 60),
-          color:
-            typeof card.color === "string" && card.color.trim()
-              ? card.color.trim().slice(0, 40)
-              : DEFAULT_PALETTE.id,
-          createdAt: Number(card.createdAt) || Date.now(),
-          lastOpenedAt: Number(card.lastOpenedAt) || null,
-          exercises: Array.isArray(card.exercises)
-            ? card.exercises
-                .filter((exercise) => exercise && typeof exercise.name === "string")
-                .map((exercise) => ({
-                  id: typeof exercise.id === "string" ? exercise.id : uid(),
-                  name: String(exercise.name).slice(0, 80),
-                  sets: clampInt(exercise.sets, 1, 30, 3),
-                  reps: String(exercise.reps || "8").slice(0, 16),
-                  rest: clampInt(exercise.rest, 0, 900, 90),
-                }))
-            : [],
-        }));
+      return normalizeCards(stored);
     } catch {
       return [];
     }
@@ -731,7 +978,7 @@
 
   function saveCards() {
     try {
-      localStorage.setItem(STORE, JSON.stringify(cards));
+      localStorage.setItem(CARD_STORE, JSON.stringify(cards));
     } catch (error) {
       console.error("Salvataggio non riuscito", error);
       if (!storageWarned) {
@@ -741,45 +988,30 @@
     }
   }
 
-  function paletteFor(value) {
-    const key = String(value || "");
-    const direct = PALETTES.find(
-      (palette) => palette.id === key || palette.c1 === key || palette.c2 === key
-    );
-    if (direct) return direct;
-
-    const index = key
-      ? [...key].reduce((total, character) => total + character.charCodeAt(0), 0) %
-        PALETTES.length
-      : 0;
-    return PALETTES[index];
-  }
-
-  function paletteStyle(palette) {
-    return [
-      `--c1:${palette.c1}`,
-      `--c2:${palette.c2}`,
-      `--fg:${palette.fg}`,
-      `--soft:${palette.soft}`,
-      `--accent:${palette.accent}`,
-      `--wash:${palette.wash}`,
-      `--wash-hover:${palette.washHover}`,
-    ].join(";");
-  }
-
-  function pickPalette() {
-    const used = new Set(cards.map((card) => paletteFor(card.color).id));
-    let pool = PALETTES.filter((palette) => !used.has(palette.id));
-    if (!pool.length) pool = PALETTES.slice();
-
-    const last = cards.length ? paletteFor(cards[0].color) : null;
-    if (last) {
-      const differentTone = pool.filter((palette) => palette.tone !== last.tone);
-      if (differentTone.length) pool = differentTone;
+  function loadDone() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DONE_STORE) || "{}");
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+      const out = {};
+      Object.keys(raw).forEach((key) => {
+        const value = Number(raw[key]);
+        if (Number.isFinite(value) && value > 0) out[key] = Math.floor(value);
+      });
+      return out;
+    } catch {
+      return {};
     }
-
-    return pool[Math.floor(Math.random() * pool.length)];
   }
+
+  function saveDone() {
+    try {
+      localStorage.setItem(DONE_STORE, JSON.stringify(doneCounts));
+    } catch {
+      /* il conteggio non è critico */
+    }
+  }
+
+  /* ---------- Formato ---------- */
 
   function lastSeen(timestamp) {
     if (!timestamp) return "Mai";
@@ -797,6 +1029,10 @@
     if (diff === 1) return "ieri";
     if (diff < 7) return `${diff} giorni fa`;
     return date.toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  }
+
+  function formatDistance(value) {
+    return String(Number(value) || 0).replace(".", ",");
   }
 
   function formatRest(seconds) {
@@ -817,6 +1053,12 @@
     return Math.min(max, Math.max(min, parsed));
   }
 
+  function clampFloat(value, min, max, fallback) {
+    const parsed = Number.parseFloat(String(value ?? "").replace(",", "."));
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.round(Math.min(max, Math.max(min, parsed)) * 10) / 10;
+  }
+
   function uid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
       return window.crypto.randomUUID();
@@ -832,12 +1074,37 @@
     );
   }
 
+  /* ---------- Service worker ---------- */
+
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((error) => {
-        console.warn("Service worker non registrato", error);
-      });
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((registration) => {
+          registration.update().catch(() => {});
+        })
+        .catch((error) => {
+          console.warn("Service worker non registrato", error);
+        });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker
+        .getRegistration()
+        .then((registration) => registration && registration.update())
+        .catch(() => {});
     });
   }
 })();
