@@ -1,4 +1,4 @@
-const CACHE = "scheddy-v10";
+const CACHE = "scheddy-v12";
 const SHELL = [
   "./",
   "./styles.css",
@@ -13,6 +13,9 @@ const SHELL = [
   "./icons/apple-touch-icon.png?v=2",
   "./icons/favicon-32.png?v=2",
 ];
+
+// La landing vive nella stessa cartella ma fuori dall'app: non va in cache.
+const HOMEPAGE = new URL("homepage/", self.location.href).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,6 +42,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith(HOMEPAGE)) return;
 
   event.respondWith(
     fetch(request, { cache: "no-store" })

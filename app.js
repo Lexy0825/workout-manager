@@ -66,6 +66,7 @@
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
     refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.7-6.4"/><path d="M21 4.5V10h-5.5"/></svg>`,
     share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`,
+    download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>`,
   };
 
   let cards = [];
@@ -75,6 +76,7 @@
   let sheetState = null;
   let storageWarned = false;
   let activeTimer = null;
+  let installPrompt = null;
 
   init();
 
@@ -85,6 +87,15 @@
     applyTheme();
 
     view.addEventListener("click", handleViewClick);
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      if (currentView.type === "home") renderHome();
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      if (currentView.type === "home") renderHome();
+    });
     sheet.addEventListener("click", handleSheetClick);
     sheet.addEventListener("submit", handleSheetSubmit);
     sheet.addEventListener("close", () => {
@@ -189,12 +200,48 @@
         </div>
         ${addButton("Nuova")}
       </header>
+      ${installMarkup()}
       ${list}
       ${backupMarkup()}
     </div>`;
 
     applyTheme();
     document.title = "Scheddy — Schede palestra";
+  }
+
+  function isStandalone() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  /* Il tasto compare solo quando il browser dice che l'app si può installare.
+     Nella app installata l'evento non arriva, quindi il tasto sparisce da solo. */
+  function installMarkup() {
+    if (!installPrompt || isStandalone()) return "";
+
+    return `<button type="button" class="install-btn" data-action="install">
+      <span class="install-icon">${icons.download}</span>
+      <span class="install-copy">
+        <strong>Installa Scheddy</strong>
+        <span>Mettila tra le app del telefono</span>
+      </span>
+    </button>`;
+  }
+
+  async function installApp() {
+    if (!installPrompt || isStandalone()) return;
+
+    const prompt = installPrompt;
+    installPrompt = null;
+    try {
+      prompt.prompt();
+      await prompt.userChoice;
+    } catch {
+      /* il browser ha rifiutato il riquadro: nessun problema */
+    }
+    if (currentView.type === "home") renderHome();
   }
 
   function cardMarkup(card) {
@@ -435,6 +482,9 @@
         break;
       case "share":
         shareCards();
+        break;
+      case "install":
+        installApp();
         break;
       case "copy-link": {
         const field = sheet.querySelector("[data-link-text]");

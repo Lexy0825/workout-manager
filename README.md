@@ -35,7 +35,9 @@ Scheddy è una PWA leggera per consultare le schede della palestra. Non ha accou
 
 ### Android
 
-Apri in Chrome, tocca il menu ⋮ e scegli **Installa app**.
+Apri in Chrome: in cima alla home compare il tasto **Installa Scheddy**. Toccalo e conferma nel riquadro. In alternativa, menu ⋮ → **Installa app**.
+
+Il tasto compare solo quando il browser permette l'installazione. Dentro l'app installata non compare più, perché il browser non manda più l'evento di installazione e in più il codice controlla che l'app non sia già in modalità app (finestra senza barra del browser).
 
 ## Aggiornamenti
 
@@ -69,4 +71,11 @@ Apri `http://127.0.0.1:5173`.
 
 ## Pubblicazione
 
-Il sito è pubblicato con GitHub Pages dal branch `main`, cartella principale. Ogni push su `main` aggiorna il sito.
+Il sito è pubblicato con GitHub Pages tramite il workflow `.github/workflows/pages.yml`:
+
+- il branch `main` (questa app) va alla radice: https://lexy0825.github.io/workout-manager/
+- il branch `landing` (landing page) va in `/homepage/`: https://lexy0825.github.io/workout-manager/homepage/
+
+Su GitHub, in Settings → Pages, la sorgente deve essere **GitHub Actions**. Ogni push su `main` o `landing` ripubblica il sito.
+
+La landing non entra nella PWA: il service worker ignora le richieste sotto `/homepage/` e non le salva in cache.
