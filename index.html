@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheddy — le schede della palestra sul telefono</title>
+  <meta name="theme-color" content="#121315">
+  <meta name="description" content="Scheddy tiene le schede della palestra, le serie, i recuperi e la corsa sul tuo telefono. Funziona offline.">
+  <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preload" href="./fonts/saira-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/saira-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <img class="mark" src="./icons/icon-192.png" alt="" width="36" height="36">
+      <span class="wordmark">Scheddy</span>
+    </header>
+
+    <section class="hero">
+      <h1>Le schede in tasca, anche senza campo.</h1>
+      <p class="lede">Scheddy tiene le schede della palestra, le serie, i recuperi e la corsa. I dati restano sul tuo telefono.</p>
+
+      <a class="cta" id="open-app" href="https://lexy0825.github.io/workout-manager/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+        Apri Scheddy
+      </a>
+      <p class="meta">Gratis, senza account. Su Android, dentro Scheddy tocca <strong>Installa</strong>.</p>
+
+      <p class="chip" id="counter" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+        <span id="counter-text"></span>
+      </p>
+
+      <p class="iphone-link"><a href="#iphone">Sei su iPhone? Ecco come si installa</a></p>
+    </section>
+
+    <section class="block" id="novita" aria-labelledby="novita-title">
+      <h2 id="novita-title">Novità</h2>
+      <div class="changelog" id="changelog">
+        <p class="note">Carico le ultime versioni…</p>
+      </div>
+      <p class="more"><a href="https://github.com/Lexy0825/workout-manager/releases" rel="noopener">Tutte le versioni su GitHub</a></p>
+    </section>
+
+    <section class="block" id="iphone" aria-labelledby="iphone-title">
+      <h2 id="iphone-title">Su iPhone</h2>
+      <p class="intro">Su iPhone si installa dal menu Condividi. Tre tocchi:</p>
+
+      <ol class="steps">
+        <li>
+          <p>Apri questa pagina in Safari e tocca <strong>Condividi</strong>, nella barra in basso.</p>
+          <figure>
+            <img src="./assets/ios-share.svg" alt="Barra di Safari in basso con il tasto Condividi evidenziato in giallo" width="360" height="96" loading="lazy">
+          </figure>
+        </li>
+        <li>
+          <p>Scorri il menu e tocca <strong>Aggiungi a Home</strong>.</p>
+          <figure>
+            <img src="./assets/ios-add.svg" alt="Menu Condividi con la voce Aggiungi a Home evidenziata in giallo" width="360" height="196" loading="lazy">
+          </figure>
+        </li>
+        <li>
+          <p>Tocca <strong>Aggi</strong>. Scheddy compare tra le app nella schermata Home.</p>
+        </li>
+      </ol>
+
+      <p class="note">Su Android è più corto: apri Scheddy, tocca <strong>Installa</strong> e conferma nel riquadro del telefono.</p>
+    </section>
+
+    <footer class="foot">
+      <p>Scheddy è un progetto personale. <a href="https://github.com/Lexy0825/workout-manager" rel="noopener">Codice su GitHub</a></p>
+    </footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>

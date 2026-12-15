@@ -1,0 +1,401 @@
+@font-face {
+  font-family: "Saira";
+  src: url("./fonts/saira-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Saira Condensed";
+  src: url("./fonts/saira-condensed-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #121315;
+  --surface: #1b1c1e;
+  --surface-high: #222326;
+  --text: #e3e2e4;
+  --text-soft: #c2c2ca;
+  --muted: #9b9ba5;
+  --line: #2e3033;
+  --primary: #e5a910;
+  --primary-deep: #8a6506;
+  --primary-tint: #261f0d;
+  --on-primary: #121315;
+  --font-ui: "Saira", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Saira Condensed", "Saira", "Arial Narrow", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ol, ul, figure {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.page {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 22px 56px;
+}
+
+/* ---------- Testata ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 56px;
+}
+
+.mark {
+  border-radius: 8px;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Apertura ---------- */
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8.6vw, 4.1rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.lede {
+  margin-top: 18px;
+  max-width: 34ch;
+  color: var(--text-soft);
+  font-size: 1.06rem;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  margin-top: 28px;
+  padding: 14px 28px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--primary-deep);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.cta svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cta:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 var(--primary-deep);
+}
+
+.cta:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--primary-deep);
+}
+
+.meta {
+  margin-top: 16px;
+  max-width: 40ch;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.meta strong {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[hidden] {
+  display: none;
+}
+
+.chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+
+.iphone-link {
+  margin-top: 22px;
+  font-size: 0.95rem;
+}
+
+.iphone-link a {
+  color: var(--text-soft);
+}
+
+.iphone-link a:hover {
+  color: var(--primary);
+}
+
+/* ---------- Blocchi ---------- */
+
+.block {
+  margin-top: 52px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 18px;
+}
+
+.block h2 {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 46ch;
+}
+
+.more {
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+/* ---------- Changelog ---------- */
+
+.release-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-weight: 600;
+}
+
+.release-ver {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}
+
+.release-name {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.release-date {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.release-body {
+  margin-top: 12px;
+  color: var(--text-soft);
+  font-size: 0.96rem;
+}
+
+.release-body p + p,
+.release-body p + ul,
+.release-body ul + p {
+  margin-top: 10px;
+}
+
+.release-body ul {
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+}
+
+.release-body li::marker {
+  color: var(--primary);
+}
+
+.release-body code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-high);
+  font-size: 0.88em;
+}
+
+.release-body a {
+  word-break: break-word;
+}
+
+.release-link {
+  margin-top: 12px;
+  font-size: 0.84rem;
+}
+
+.release-link a {
+  color: var(--muted);
+}
+
+.older {
+  margin-top: 22px;
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+}
+
+.older summary {
+  cursor: pointer;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.older .release {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Passi per iPhone ---------- */
+
+.intro {
+  color: var(--text-soft);
+  max-width: 40ch;
+}
+
+.steps {
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 26px;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  gap: 12px;
+}
+
+.steps li > p {
+  position: relative;
+  padding-left: 34px;
+  max-width: 38ch;
+}
+
+.steps li > p::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+}
+
+.steps figure {
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-width: 380px;
+}
+
+.steps img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.steps ~ .note {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+  max-width: 46ch;
+}
+
+/* ---------- Piede ---------- */
+
+.foot {
+  margin-top: 52px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
