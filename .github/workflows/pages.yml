@@ -1,0 +1,54 @@
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main, landing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Scarica l'app dal branch main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: app
+
+      - name: Scarica la landing dal branch landing
+        uses: actions/checkout@v4
+        with:
+          ref: landing
+          path: landing
+
+      - name: Prepara il sito
+        run: |
+          mkdir -p _site/homepage
+          cp -R app/. _site/
+          rm -rf _site/.git
+          cp -R landing/. _site/homepage/
+          rm -rf _site/homepage/.git _site/homepage/.gitignore _site/homepage/README.md
+
+      - name: Configura Pages
+        uses: actions/configure-pages@v5
+
+      - name: Carica il sito
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Pubblica
+        id: deployment
+        uses: actions/deploy-pages@v4
